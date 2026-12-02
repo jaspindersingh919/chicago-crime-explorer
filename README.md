@@ -1,6 +1,6 @@
 # Chicago Crime Explorer
 
-An interactive map and dashboard for **~1.9 million Chicago Police Department incident reports (2019–present)**, broken down by neighbourhood, time and offence type, with **population-normalised rates** and a clear account of what recorded-crime data can't tell you.
+An interactive map and dashboard for **1.2+ million Chicago Police Department incident reports (2022–present, refreshed nightly)**, broken down by neighbourhood, time and offence type, with **population-normalised rates** and a clear account of what recorded-crime data can't tell you.
 
 > **Live demo:** https://crime-explorer.onrender.com · **API docs:** https://crime-explorer-api.onrender.com/docs
 >
@@ -64,7 +64,7 @@ docker compose up -d api web                # API on :8000, app on :8080
 
 Open http://localhost:8080, or http://localhost:8000/docs for the API.
 
-Options: `START_DATE=2022-01-01` limits the load window. `SOCRATA_APP_TOKEN=...` (free from the portal) raises the API rate limit. `DB_PORT` changes the host port for Postgres (default 5434).
+Options: `START_DATE` sets the load window (default 2019-01-01, ~1.9M rows locally; the hosted demo uses 2022-01-01 to fit the free database tier). `SOCRATA_APP_TOKEN=...` (free from the portal) raises the API rate limit. `DB_PORT` changes the host port for Postgres (default 5434).
 
 ### Tests
 
