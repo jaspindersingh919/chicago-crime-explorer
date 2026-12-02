@@ -1,0 +1,23 @@
+name: Nightly data refresh
+
+on:
+  schedule:
+    - cron: "30 10 * * *"   # 10:30 UTC daily, after the city's overnight update
+  workflow_dispatch:         # allow manual runs from the Actions tab
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r etl/requirements.txt
+      - name: Incremental load
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+          START_DATE: "2022-01-01"
+        run: python etl/load.py

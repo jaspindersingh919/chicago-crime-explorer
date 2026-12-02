@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: crime
+      POSTGRES_USER: crime
+      POSTGRES_PASSWORD: crime  # local development only
+    ports:
+      - "${DB_PORT:-5434}:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crime -d crime"]
+      interval: 3s
+      retries: 20
+
+  # One-shot loader: `docker compose run --rm etl` (incremental after the first run)
+  etl:
+    build: ./etl
+    profiles: ["etl"]
+    environment:
+      DATABASE_URL: postgresql://crime:crime@db:5432/crime
+      START_DATE: ${START_DATE:-2019-01-01}
+      SOCRATA_APP_TOKEN: ${SOCRATA_APP_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://crime:crime@db:5432/crime
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  dbdata:

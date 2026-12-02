@@ -1,0 +1,37 @@
+# Render Blueprint: Dashboard → New → Blueprint → pick this repo.
+# The database lives on Neon (serverless Postgres + PostGIS); paste its URL when Render asks for DATABASE_URL.
+services:
+  - type: web
+    name: crime-explorer-api
+    runtime: docker
+    plan: free
+    rootDir: api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false          # secret: entered in the Render dashboard, never committed
+      - key: WEB_CONCURRENCY
+        value: "1"           # free instances have 512 MB RAM
+      - key: DB_POOL_SIZE
+        value: "4"
+
+  - type: web
+    name: crime-explorer
+    runtime: static
+    rootDir: web
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      # Same-origin /api calls are proxied to the API service, so the frontend needs no config.
+      # If Render gives your API a different URL, update the destination below.
+      - type: rewrite
+        source: /api/*
+        destination: https://crime-explorer-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
