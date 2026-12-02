@@ -2,7 +2,9 @@
 
 An interactive map and dashboard for **~1.9 million Chicago Police Department incident reports (2019–present)**, broken down by neighbourhood, time and offence type, with **population-normalised rates** and a clear account of what recorded-crime data can't tell you.
 
-> **Live demo:** _add your deployed URL here_ · **API docs:** `/docs` (OpenAPI)
+> **Live demo:** https://crime-explorer.onrender.com · **API docs:** https://crime-explorer-api.onrender.com/docs
+>
+> _Hosted on free tiers: if the app has been idle, the first load can take up to a minute while the server wakes up._
 
 ![screenshot](docs/screenshot.jpg)
 
